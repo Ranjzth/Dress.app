@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Dress Shop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+    <!-- Login View -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <h2>Admin Login</h2>
+            <p class="hint">Default: <b>admin</b> / <b>admin123</b></p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+                <p id="loginError" class="error-msg"></p>
+            </form>
+            <a href="/" class="back-link">&larr; Back to Shop</a>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="dashboardSection" class="dashboard-container" style="display:none;">
+        <nav class="navbar">
+            <div class="container nav-content">
+                <span class="logo">Admin Panel</span>
+                <div class="nav-links">
+                    <a href="/" target="_blank">View Shop</a>
+                    <button id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container section">
+            <!-- Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" data-tab="productsTab">Manage Dresses</button>
+                <button class="tab-btn" data-tab="settingsTab">Shop Banner & Details</button>
+            </div>
+
+            <!-- Change Admin Login Card -->
+            <div class="admin-card" style="margin-top: 24px;">
+                <h3>Change Admin Username / Password</h3>
+                <form id="changePasswordForm" style="max-width: 420px; display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                    <div>
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password" required>
+                    </div>
+                    <div>
+                        <label for="newUsername">New Username (Optional)</label>
+                        <input type="text" id="newUsername" placeholder="Enter new username (e.g., Ranjith)">
+                    </div>
+                    <div>
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Login Details</button>
+                    <p id="pwChangeMsg" style="font-size: 0.9rem; margin-top: 4px;"></p>
+                </form>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="productsTab" class="tab-content active">
+                <div class="admin-card">
+                    <h3 id="productFormTitle">Add New Shirt / T-Shirt</h3>
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <input type="hidden" id="existingImage">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Dress Name *</label>
+                                <input type="text" id="prodName" required placeholder="e.g., Linen White Shirt">
+                            </div>
+                            <div class="form-group">
+                                <label>Category *</label>
+                                <select id="prodCategory" required>
+                                    <option value="Shirt">Shirt</option>
+                                    <option value="T-Shirt">T-Shirt</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Offer Price (₹) *</label>
+                                <input type="number" id="prodPrice" required placeholder="e.g., 799">
+                            </div>
+                            <div class="form-group">
+                                <label>Original Price (₹)</label>
+                                <input type="number" id="prodOriginalPrice" placeholder="e.g., 1299">
+                            </div>
+                            <div class="form-group">
+                                <label>Sizes</label>
+                                <input type="text" id="prodSizes" value="S, M, L, XL" placeholder="S, M, L, XL">
+                            </div>
+                            <div class="form-group">
+                                <label>Color</label>
+                                <input type="text" id="prodColor" placeholder="e.g., Black">
+                            </div>
+                            <div class="form-group">
+                                <label>Stock Status</label>
+                                <select id="prodStock">
+                                    <option value="In Stock">In Stock</option>
+                                    <option value="Out of Stock">Out of Stock</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Dress Photo</label>
+                                <input type="file" id="prodImage" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="prodDesc" rows="2" placeholder="Fabric details, fit, etc."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="saveProdBtn">Add Product</button>
+                            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display:none;">Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Product List Table -->
+                <div class="admin-card">
+                    <h3>All Dresses</h3>
+                    <!-- Live Search Bar -->
+                    <div style="margin: 12px 0 16px;">
+                        <input type="text" id="adminSearchInput" placeholder="Search shirt by name or category..." style="width: 100%; max-width: 360px; padding: 10px 14px; border: 1.5px solid #d7cfc2; border-radius: 8px; font-size: 0.92rem;">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content" style="display:none;">
+                <div class="admin-card">
+                    <h3>Shop Settings (Home Banner, About, Links)</h3>
+                    <form id="settingsForm">
+                        <input type="hidden" id="existingBanner">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Shop Name</label>
+                                <input type="text" id="setShopName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Banner Tagline</label>
+                                <input type="text" id="setTagline">
+                            </div>
+                            <div class="form-group">
+                                <label>Instagram Link</label>
+                                <input type="url" id="setInstagram" placeholder="https://instagram.com/yourshop">
+                            </div>
+                            <div class="form-group">
+                                <label>WhatsApp Number (with 91)</label>
+                                <input type="text" id="setWhatsapp" placeholder="919876543210">
+                            </div>
+                            <div class="form-group">
+                                <label>Banner Image</label>
+                                <input type="file" id="setBannerImage" accept="image/*">
+                            </div>
+                            <div class="form-group">
+                                <label>Shop Address</label>
+                                <input type="text" id="setAddress">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>About Shop Text</label>
+                            <textarea id="setAbout" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                        <p id="settingsMsg" class="success-msg"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>
