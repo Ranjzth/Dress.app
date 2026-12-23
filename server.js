@@ -34,13 +34,47 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// Auto-create Ranjith admin or update password & auto-remove old default 'admin' account
+// Auto-create tables, auto-create/update Ranjith admin & auto-remove old default 'admin' account
 async function initDefaultAdmin() {
     try {
-        // 1. Old default 'admin' account irundha automatic-a delete pannidum
+        // 1. Auto-create tables if they don't exist
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS admins (
+                id SERIAL PRIMARY KEY,
+                username VARCHAR(50) UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS products (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(150) NOT NULL,
+                category VARCHAR(20) NOT NULL CHECK (category IN ('Shirt', 'T-Shirt')),
+                price NUMERIC(10, 2) NOT NULL,
+                original_price NUMERIC(10, 2),
+                sizes VARCHAR(100) DEFAULT 'S, M, L, XL',
+                color VARCHAR(50),
+                description TEXT,
+                image_url TEXT,
+                stock_status VARCHAR(20) DEFAULT 'In Stock',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS shop_settings (
+                id INT PRIMARY KEY DEFAULT 1,
+                shop_name VARCHAR(100) DEFAULT 'U & I ATTIRS',
+                tagline VARCHAR(200) DEFAULT 'Premium Shirts & T-Shirts for Every Occasion',
+                banner_image TEXT DEFAULT '',
+                about_text TEXT DEFAULT 'Welcome to U & I ATTIRS!',
+                instagram_url TEXT DEFAULT 'https://instagram.com/yourshop',
+                whatsapp_number VARCHAR(20) DEFAULT '919876543210',
+                address TEXT DEFAULT 'Chennai, Tamil Nadu, India'
+            );
+            INSERT INTO shop_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+        `);
+
+        // 2. Old default 'admin' account irundha automatic-a delete pannidum
         await pool.query("DELETE FROM admins WHERE username = 'admin'");
 
-        // 2. 'Ranjith' account illana create pannum, irundha password update pannum
+        // 3. 'Ranjith' account illana create pannum, irundha password update pannum
         const check = await pool.query('SELECT * FROM admins WHERE username = $1', ['Ranjith']);
         const hash = await bcrypt.hash('admin@2026', 10);
         if (check.rows.length === 0) {
@@ -51,7 +85,7 @@ async function initDefaultAdmin() {
             console.log('Admin password updated -> username: Ranjith');
         }
     } catch (err) {
-        console.log('DB init note (run database.sql in pgAdmin first):', err.message);
+        console.log('DB init error:', err.message);
     }
 }
 initDefaultAdmin();
