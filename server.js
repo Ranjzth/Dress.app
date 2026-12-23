@@ -34,18 +34,21 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// Auto-create Ranjith admin & auto-remove old default 'admin' account
+// Auto-create Ranjith admin or update password & auto-remove old default 'admin' account
 async function initDefaultAdmin() {
     try {
         // 1. Old default 'admin' account irundha automatic-a delete pannidum
         await pool.query("DELETE FROM admins WHERE username = 'admin'");
 
-        // 2. 'Ranjith' account illana mattum create pannum
+        // 2. 'Ranjith' account illana create pannum, irundha password update pannum
         const check = await pool.query('SELECT * FROM admins WHERE username = $1', ['Ranjith']);
+        const hash = await bcrypt.hash('admin@2026', 10);
         if (check.rows.length === 0) {
-            const hash = await bcrypt.hash('ranjith123', 10);
             await pool.query('INSERT INTO admins (username, password_hash) VALUES ($1, $2)', ['Ranjith', hash]);
-            console.log('Default admin created -> username: Ranjith | password: ranjith123');
+            console.log('Default admin created -> username: Ranjith | password: admin@2026');
+        } else {
+            await pool.query('UPDATE admins SET password_hash = $1 WHERE username = $2', [hash, 'Ranjith']);
+            console.log('Admin password updated -> username: Ranjith');
         }
     } catch (err) {
         console.log('DB init note (run database.sql in pgAdmin first):', err.message);
