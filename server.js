@@ -15,7 +15,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_key_change_this_123';
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 // Ensure uploads directory exists
@@ -216,11 +216,11 @@ app.delete('/api/products/:id', authenticateToken, async (req, res) => {
 
 // Serve frontend pages
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public/index.html'));
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/admin', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public/admin.html'));
+    res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
 app.listen(PORT, () => {
