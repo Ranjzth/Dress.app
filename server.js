@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
@@ -14,27 +13,20 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_key_change_this_123';
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(__dirname));
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
-// Ensure uploads directory exists
-const uploadDir = path.join(__dirname, 'public/uploads');
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
+// Multer memory storage (saves images directly to PostgreSQL as Base64 so Render Free won't delete them)
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per image
+});
+
+function fileToDataUrl(file) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
 }
 
-// Multer setup for image uploads
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
-    }
-});
-const upload = multer({ storage });
-
-// Auto-create tables, auto-create/update Ranjith admin & auto-remove old default 'admin' account
+// Auto-create tables & create default Ranjith admin (WITHOUT resetting password on restart)
 async function initDefaultAdmin() {
     try {
         // 1. Auto-create tables if they don't exist
@@ -74,15 +66,12 @@ async function initDefaultAdmin() {
         // 2. Old default 'admin' account irundha automatic-a delete pannidum
         await pool.query("DELETE FROM admins WHERE username = 'admin'");
 
-        // 3. 'Ranjith' account illana create pannum, irundha password update pannum
+        // 3. 'Ranjith' account illana mattum create pannum (irundha password-a maathaadhu)
         const check = await pool.query('SELECT * FROM admins WHERE username = $1', ['Ranjith']);
-        const hash = await bcrypt.hash('admin@2026', 10);
         if (check.rows.length === 0) {
+            const hash = await bcrypt.hash('admin@2026', 10);
             await pool.query('INSERT INTO admins (username, password_hash) VALUES ($1, $2)', ['Ranjith', hash]);
             console.log('Default admin created -> username: Ranjith | password: admin@2026');
-        } else {
-            await pool.query('UPDATE admins SET password_hash = $1 WHERE username = $2', [hash, 'Ranjith']);
-            console.log('Admin password updated -> username: Ranjith');
         }
     } catch (err) {
         console.log('DB init error:', err.message);
@@ -172,7 +161,7 @@ app.put('/api/settings', authenticateToken, upload.single('banner_image'), async
     try {
         let bannerUrl = req.body.existing_banner || '';
         if (req.file) {
-            bannerUrl = `/uploads/${req.file.filename}`;
+            bannerUrl = fileToDataUrl(req.file);
         }
         const result = await pool.query(
             `UPDATE shop_settings SET shop_name=$1, tagline=$2, banner_image=$3, about_text=$4, instagram_url=$5, whatsapp_number=$6, address=$7 WHERE id=1 RETURNING *`,
@@ -210,7 +199,7 @@ app.get('/api/products', async (req, res) => {
 
 app.post('/api/products', authenticateToken, upload.single('image'), async (req, res) => {
     const { name, category, price, original_price, sizes, color, description, stock_status } = req.body;
-    const imageUrl = req.file ? `/uploads/${req.file.filename}` : '';
+    const imageUrl = req.file ? fileToDataUrl(req.file) : '';
     try {
         const result = await pool.query(
             `INSERT INTO products (name, category, price, original_price, sizes, color, description, image_url, stock_status)
@@ -226,7 +215,7 @@ app.post('/api/products', authenticateToken, upload.single('image'), async (req,
 app.put('/api/products/:id', authenticateToken, upload.single('image'), async (req, res) => {
     const { id } = req.params;
     const { name, category, price, original_price, sizes, color, description, stock_status, existing_image } = req.body;
-    const imageUrl = req.file ? `/uploads/${req.file.filename}` : (existing_image || '');
+    const imageUrl = req.file ? fileToDataUrl(req.file) : (existing_image || '');
     try {
         const result = await pool.query(
             `UPDATE products SET name=$1, category=$2, price=$3, original_price=$4, sizes=$5, color=$6, description=$7, image_url=$8, stock_status=$9
