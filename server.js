@@ -19,7 +19,10 @@ app.use(express.static(__dirname));
 // Multer memory storage (saves images directly to PostgreSQL as Base64 so Render Free won't delete them)
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit per image
+    limits: {
+        fileSize: 5 * 1024 * 1024, // 5MB limit per image
+        fieldSize: 10 * 1024 * 1024 // 10MB limit for Base64/text fields
+    }
 });
 
 function fileToDataUrl(file) {
@@ -159,16 +162,22 @@ app.get('/api/settings', async (req, res) => {
 app.put('/api/settings', authenticateToken, upload.single('banner_image'), async (req, res) => {
     const { shop_name, tagline, about_text, instagram_url, whatsapp_number, address } = req.body;
     try {
-        let bannerUrl = req.body.existing_banner || '';
+        let bannerUrl;
         if (req.file) {
             bannerUrl = fileToDataUrl(req.file);
+        } else {
+            // Keep existing banner from DB safely if no new file is uploaded
+            const current = await pool.query('SELECT banner_image FROM shop_settings WHERE id = 1');
+            bannerUrl = current.rows[0]?.banner_image || '';
         }
+
         const result = await pool.query(
             `UPDATE shop_settings SET shop_name=$1, tagline=$2, banner_image=$3, about_text=$4, instagram_url=$5, whatsapp_number=$6, address=$7 WHERE id=1 RETURNING *`,
             [shop_name, tagline, bannerUrl, about_text, instagram_url, whatsapp_number, address]
         );
         res.json(result.rows[0]);
     } catch (err) {
+        console.error('Settings update error:', err);
         res.status(500).json({ error: err.message });
     }
 });
