@@ -659,3 +659,63 @@ body.admin-body {
     50% { transform: translateY(50vh) translateX(18px); }
     100% { transform: translateY(110vh) translateX(-12px); }
 }
+
+/* ==================== FAVORITES 2-COLUMN GRID & SMALL 'NEW ARRIVAL' BADGE ==================== */
+
+/* 1. My Favorites modal-la row-ku 2-2 cards varradhukku */
+.modal-content .products-grid,
+.modal-card .products-grid,
+#wishlistGrid,
+#favoritesGrid,
+.wishlist-grid,
+.favorites-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    margin-top: 14px;
+}
+
+/* 2. 'NEW ARRIVAL' badge size kami panna (Desktop & Mobile) */
+.badge-new {
+    top: 8px;
+    left: 8px;
+    font-size: 0.58rem;
+    padding: 3px 7px;
+    letter-spacing: 0.6px;
+}
+
+@media (max-width: 768px) {
+    /* Mobile-la Favorites modal padding & 2-column grid */
+    .modal-content,
+    .modal-card {
+        padding: 16px 12px;
+    }
+
+    .modal-content .products-grid,
+    .modal-card .products-grid,
+    #wishlistGrid,
+    #favoritesGrid,
+    .wishlist-grid,
+    .favorites-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+
+    /* Mobile-la 'NEW ARRIVAL' badge innum chinna size-la */
+    .badge-new {
+        top: 6px;
+        left: 6px;
+        font-size: 0.5rem;
+        padding: 2px 5px;
+        letter-spacing: 0.4px;
+    }
+
+    /* Heart icon badge mela idikkama irukka */
+    .wishlist-btn {
+        top: 4px;
+        right: 4px;
+        font-size: 1.15rem;
+        width: 28px;
+        height: 28px;
+    }
+}
