@@ -17,62 +17,76 @@ function updateMarquee(shopName) {
     }
 }
 
+function applySettings(data) {
+    if (!data || !data.shop_name) return;
+
+    document.title = `${data.shop_name} - Shirts`;
+
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+
+    setText('navShopName', data.shop_name);
+    setText('heroShopName', data.shop_name);
+    setText('footerShopName', data.shop_name);
+    setText('copyShopName', data.shop_name);
+    setText('heroTagline', data.tagline || '');
+    setText('aboutText', data.about_text || '');
+    setText('footerAddress', data.address || '');
+
+    // Update Top Marquee automatically
+    updateMarquee(data.shop_name);
+
+    if (data.banner_image) {
+        const bannerEl = document.querySelector('.hero-banner');
+        if (bannerEl) bannerEl.style.backgroundImage = `url('${data.banner_image}')`;
+    }
+
+    // Update Footer & Floating Instagram Button links from Admin Settings
+    const instaEl = document.getElementById('instagramLink');
+    const floatInsta = document.getElementById('floatingInsta');
+    if (data.instagram_url) {
+        if (instaEl) instaEl.href = data.instagram_url;
+        if (floatInsta) {
+            floatInsta.href = data.instagram_url;
+            floatInsta.style.display = 'inline-flex';
+        }
+    } else if (floatInsta) {
+        floatInsta.style.display = 'none';
+    }
+
+    if (data.whatsapp_number) {
+        shopWhatsapp = data.whatsapp_number.replace(/\D/g, '');
+        const footerPhoneEl = document.getElementById('footerPhone');
+        if (footerPhoneEl) footerPhoneEl.textContent = `+${shopWhatsapp}`;
+
+        const waUrl = `https://wa.me/${shopWhatsapp}?text=${encodeURIComponent('Hi! I saw your shop online and want to know more about your Shirts.')}`;
+        const heroWa = document.getElementById('heroWhatsappBtn');
+        const waLink = document.getElementById('whatsappLink');
+        const floatingWa = document.getElementById('floatingWhatsapp');
+
+        if (heroWa) heroWa.href = waUrl;
+        if (waLink) waLink.href = waUrl;
+        if (floatingWa) floatingWa.href = waUrl;
+    }
+}
+
 async function loadSettings() {
+    // 1. Apply cached settings immediately so there is NO flash
+    try {
+        const cached = localStorage.getItem('shop_settings_cache');
+        if (cached) applySettings(JSON.parse(cached));
+    } catch (e) {}
+
+    // 2. Fetch latest settings from DB in background and update cache
     try {
         const res = await fetch('/api/settings?t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (!data.shop_name) return;
 
-        document.title = `${data.shop_name} - Shirts`;
-
-        const setText = (id, value) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = value;
-        };
-
-        setText('navShopName', data.shop_name);
-        setText('heroShopName', data.shop_name);
-        setText('footerShopName', data.shop_name);
-        setText('copyShopName', data.shop_name);
-        setText('heroTagline', data.tagline || '');
-        setText('aboutText', data.about_text || '');
-        setText('footerAddress', data.address || '');
-
-        // Update Top Marquee automatically
-        updateMarquee(data.shop_name);
-
-        if (data.banner_image) {
-            const bannerEl = document.querySelector('.hero-banner');
-            if (bannerEl) bannerEl.style.backgroundImage = `url('${data.banner_image}')`;
-        }
-
-        // Update Footer & Floating Instagram Button links from Admin Settings
-        const instaEl = document.getElementById('instagramLink');
-        const floatInsta = document.getElementById('floatingInsta');
-        if (data.instagram_url) {
-            if (instaEl) instaEl.href = data.instagram_url;
-            if (floatInsta) {
-                floatInsta.href = data.instagram_url;
-                floatInsta.style.display = 'inline-flex';
-            }
-        } else if (floatInsta) {
-            floatInsta.style.display = 'none';
-        }
-
-        if (data.whatsapp_number) {
-            shopWhatsapp = data.whatsapp_number.replace(/\D/g, '');
-            const footerPhoneEl = document.getElementById('footerPhone');
-            if (footerPhoneEl) footerPhoneEl.textContent = `+${shopWhatsapp}`;
-
-            const waUrl = `https://wa.me/${shopWhatsapp}?text=${encodeURIComponent('Hi! I saw your shop online and want to know more about your Shirts.')}`;
-            const heroWa = document.getElementById('heroWhatsappBtn');
-            const waLink = document.getElementById('whatsappLink');
-            const floatingWa = document.getElementById('floatingWhatsapp');
-
-            if (heroWa) heroWa.href = waUrl;
-            if (waLink) waLink.href = waUrl;
-            if (floatingWa) floatingWa.href = waUrl;
-        }
+        applySettings(data);
+        localStorage.setItem('shop_settings_cache', JSON.stringify(data));
     } catch (err) {
         console.error('Error loading settings:', err);
     }
