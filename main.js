@@ -273,11 +273,7 @@ window.openProductModal = function(p) {
     let selectedSize = sizesList[0] || 'M';
     const sizeContainer = document.getElementById('modalSizeButtons');
 
-    // Full Photo URL (so WhatsApp shows link / preview)
-    const photoUrl = p.image_url
-        ? (p.image_url.startsWith('http') ? p.image_url : `${window.location.origin}${p.image_url}`)
-        : '';
-
+    // Clean WhatsApp Message (NO Base64 string!)
     const updateWaLink = () => {
         const msgLines = [
             `Hi! I want to order:`,
@@ -285,7 +281,7 @@ window.openProductModal = function(p) {
             `Price: ₹${price}`,
             `Selected Size: ${selectedSize}`,
             p.color ? `Color: ${p.color}` : '',
-            photoUrl ? `Photo: ${photoUrl}` : ''
+            `Link: ${window.location.origin}`
         ].filter(Boolean).join('\n');
 
         document.getElementById('modalWhatsappBtn').href = `https://wa.me/${shopWhatsapp}?text=${encodeURIComponent(msgLines)}`;
