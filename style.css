@@ -606,6 +606,12 @@ body.admin-body {
     .controls-right { flex-wrap: wrap; width: 100%; }
     .search-box { max-width: 100%; flex: 1; }
     .modal-body { grid-template-columns: 1fr; }
+    .modal-img {
+        max-height: 240px;
+        object-fit: contain;
+        margin: 0 auto;
+        display: block;
+    }
 
     .floating-insta,
     .floating-wa { right: 12px; width: 120px; height: 34px; font-size: 0.8rem; }
