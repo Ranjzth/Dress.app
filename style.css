@@ -738,3 +738,20 @@ body.admin-body {
         animation: none !important;
     }
 }
+.hero-banner {
+    background-color: #0b0d12;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    height: 450px;
+    animation: none !important;
+}
+
+@media (max-width: 768px) {
+    .hero-banner {
+        height: 300px;
+        background-position: center center !important;
+        background-size: cover !important;
+        animation: none !important;
+    }
+}
