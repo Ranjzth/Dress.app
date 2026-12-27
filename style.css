@@ -796,3 +796,27 @@ body.admin-body {
     display: block;
     border-radius: 6px;
 }
+
+.developer-credit {
+    text-align: center;
+    color: #c5a467;
+    font-size: 14px;
+    margin-top: 8px;
+    margin-bottom: 2px;
+}
+
+.developer-phone {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.developer-phone a {
+    color: #c5a467;
+    text-decoration: none;
+}
+
+.developer-phone a:hover {
+    text-decoration: underline;
+}
