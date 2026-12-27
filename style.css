@@ -781,3 +781,18 @@ body.admin-body {
 .floating-insta span {
     display: none !important;
 }
+
+/* Navbar Custom U & I Logo */
+.brand-icon {
+    overflow: hidden;
+    background-color: #000000;
+    padding: 4px;
+}
+
+.brand-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+}
